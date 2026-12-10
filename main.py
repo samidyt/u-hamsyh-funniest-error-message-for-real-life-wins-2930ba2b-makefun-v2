@@ -4,6 +4,7 @@ Writes one single-sentence error message to /output/entry.txt.
 """
 
 import os
+from pathlib import Path
 
 ENTRY = "Error 304 NOT_MODIFIED: The fridge has not changed since you checked forty seconds ago, so please stop opening the door hoping for new food."
 
@@ -27,10 +28,11 @@ def validate(entry):
 
 def main():
     validate(ENTRY)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    # Write exact UTF-8 bytes, no trailing newline: the gate counts
+    # characters, so the file must hold the entry and nothing else.
+    (out_dir / "entry.txt").write_bytes(ENTRY.encode("utf-8"))
 
 
 if __name__ == "__main__":
