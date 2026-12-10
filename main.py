@@ -7,8 +7,26 @@ import os
 
 ENTRY = "Error 304 NOT_MODIFIED: The fridge has not changed since you checked forty seconds ago, so please stop opening the door hoping for new food."
 
+# Why 304: HTTP 304 Not Modified literally means "nothing has changed
+# since you last asked" — the code's own meaning IS the joke, so the
+# punchline lands on a problem everyone recognises (opening the fridge
+# hoping new food appeared), with the funniest words saved for last.
+
+
+def validate(entry):
+    """Enforce the competition gates before writing anything."""
+    if not entry or entry != entry.strip():
+        raise ValueError("entry must be non-empty with no surrounding whitespace")
+    if "\n" in entry or "\r" in entry:
+        raise ValueError("entry must be exactly one sentence on one line")
+    if not 1 <= len(entry) <= 180:
+        raise ValueError("entry must be 1-180 characters")
+    if len(entry.split()) > 25:
+        raise ValueError("entry must be at most 25 words")
+
 
 def main():
+    validate(ENTRY)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
